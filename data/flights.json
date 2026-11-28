@@ -1,0 +1,19 @@
+{
+  "now": "2026-11-28T07:30",
+  "flights": [
+    {"flight_no": "AM101", "origin": "YYZ", "destination": "YVR", "departure": "2026-11-28T08:00", "arrival": "2026-11-28T10:30", "status": "CANCELLED", "cause": "crew_shortage", "category": "controllable", "seats_available": 0},
+    {"flight_no": "AM103", "origin": "YYZ", "destination": "YVR", "departure": "2026-11-28T13:00", "arrival": "2026-11-28T15:30", "status": "ON_TIME", "seats_available": 4},
+    {"flight_no": "AM105", "origin": "YYZ", "destination": "YVR", "departure": "2026-11-28T18:30", "arrival": "2026-11-28T21:00", "status": "ON_TIME", "seats_available": 0},
+    {"flight_no": "AM109", "origin": "YYZ", "destination": "YVR", "departure": "2026-11-28T21:45", "arrival": "2026-11-29T00:15", "status": "ON_TIME", "seats_available": 7},
+    {"flight_no": "AM107", "origin": "YYZ", "destination": "YVR", "departure": "2026-11-29T07:00", "arrival": "2026-11-29T09:30", "status": "ON_TIME", "seats_available": 12},
+
+    {"flight_no": "AM205", "origin": "YUL", "destination": "YYZ", "departure": "2026-11-28T09:15", "arrival": "2026-11-28T10:35", "status": "CANCELLED", "cause": "snowstorm", "category": "uncontrollable", "seats_available": 0},
+    {"flight_no": "AM207", "origin": "YUL", "destination": "YYZ", "departure": "2026-11-28T12:15", "arrival": "2026-11-28T13:35", "status": "ON_TIME", "seats_available": 9},
+    {"flight_no": "AM209", "origin": "YUL", "destination": "YYZ", "departure": "2026-11-28T16:15", "arrival": "2026-11-28T17:35", "status": "ON_TIME", "seats_available": 2},
+
+    {"flight_no": "AM330", "origin": "YVR", "destination": "SFO", "departure": "2026-11-28T11:00", "arrival": "2026-11-28T13:20", "status": "DELAYED", "delay_minutes": 330, "cause": "mechanical_safety_check", "category": "safety", "seats_available": 0},
+    {"flight_no": "AM332", "origin": "YVR", "destination": "SFO", "departure": "2026-11-28T15:00", "arrival": "2026-11-28T17:20", "status": "ON_TIME", "seats_available": 6},
+
+    {"flight_no": "AM450", "origin": "YYC", "destination": "YYZ", "departure": "2026-11-28T14:00", "arrival": "2026-11-28T19:45", "status": "ON_TIME", "seats_available": 3}
+  ]
+}

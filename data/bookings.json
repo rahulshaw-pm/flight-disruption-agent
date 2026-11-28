@@ -1,0 +1,8 @@
+[
+  {"booking_ref": "QX7K2P", "first_name": "Priya",  "last_name": "Sharma",    "flight_no": "AM101", "cabin": "Economy",  "fare_cad": 420,  "email": "priya.sharma@example.com"},
+  {"booking_ref": "HT6P3D", "first_name": "Wei",    "last_name": "Chen",      "flight_no": "AM101", "cabin": "Business", "fare_cad": 1480, "email": "wei.chen@example.com"},
+  {"booking_ref": "FN3C7Q", "first_name": "James",  "last_name": "Wilson",    "flight_no": "AM101", "cabin": "Economy",  "fare_cad": 365,  "email": "james.wilson@example.com"},
+  {"booking_ref": "MB4R9T", "first_name": "Daniel", "last_name": "Okafor",    "flight_no": "AM205", "cabin": "Economy",  "fare_cad": 189,  "email": "daniel.okafor@example.com"},
+  {"booking_ref": "LZ2W8N", "first_name": "Sofia",  "last_name": "Martinez",  "flight_no": "AM330", "cabin": "Economy",  "fare_cad": 610,  "email": "sofia.martinez@example.com"},
+  {"booking_ref": "RK8J5V", "first_name": "Emma",   "last_name": "Tremblay",  "flight_no": "AM450", "cabin": "Economy",  "fare_cad": 298,  "email": "emma.tremblay@example.com"}
+]
