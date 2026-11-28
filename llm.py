@@ -8,7 +8,9 @@ LLM_PROVIDER=openai_compat     -> any hosted OpenAI-compatible endpoint serving 
 import json
 import os
 import re
+import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 PROVIDER = os.environ.get("LLM_PROVIDER", "ollama")
@@ -16,7 +18,8 @@ MODEL = os.environ.get("LLM_MODEL", "qwen3:4b-instruct")
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 BASE_URL = os.environ.get("LLM_BASE_URL", "").rstrip("/")
 API_KEY = os.environ.get("LLM_API_KEY", "")
-TIMEOUT = 300
+TIMEOUT = int(os.environ.get("LLM_TIMEOUT", 300))
+RATE_LIMIT_BUDGET = float(os.environ.get("LLM_RATE_LIMIT_WAIT", 45))  # seconds of 429 back-off per call
 
 
 class LLMError(Exception):
@@ -25,14 +28,30 @@ class LLMError(Exception):
 
 def _post(url, body, headers=None):
     req = urllib.request.Request(url, data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json", **(headers or {})})
-    try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-            return json.loads(r.read())
-    except urllib.error.HTTPError as e:
-        raise LLMError(f"{e.code}: {e.read().decode(errors='replace')[:300]}")
-    except urllib.error.URLError as e:
-        raise LLMError(f"Cannot reach the model server ({e.reason}). Is Ollama running? Try: ollama serve")
+                                 headers={"Content-Type": "application/json",
+                                          # Groq's CDN rejects the default "Python-urllib" agent (error 1010)
+                                          "User-Agent": "flight-disruption-agent/1.0",
+                                          **(headers or {})})
+    waited = 0.0
+    while True:
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode(errors="replace")
+            # Free tiers (e.g. Groq: 8k tokens/min) answer 429 with a short wait. Wait it out
+            # instead of failing the turn, within a budget that fits a serverless time limit.
+            if e.code == 429 and waited < RATE_LIMIT_BUDGET:
+                m = re.search(r"try again in ([\d.]+)s", detail)
+                pause = min(float(e.headers.get("retry-after") or (m.group(1) if m else 5)) + 0.5, 20)
+                time.sleep(pause)
+                waited += pause
+                continue
+            if e.code == 429:
+                raise LLMError("The free model tier is busy right now. Please wait a minute and try again.")
+            raise LLMError(f"{e.code}: {detail[:300]}")
+        except urllib.error.URLError as e:
+            raise LLMError(f"Cannot reach the model server ({e.reason}). Is Ollama running? Try: ollama serve")
 
 
 def strip_think(text):
@@ -89,8 +108,10 @@ def _openai_compat(messages, tools):
         if m["role"] == "tool":
             out["tool_call_id"] = m["tool_call_id"]
         msgs.append(out)
-    r = _post(f"{BASE_URL}/chat/completions",
-              {"model": MODEL, "messages": msgs, "tools": tools, "temperature": 0.2},
+    body = {"model": MODEL, "messages": msgs, "tools": tools, "temperature": 0.2, "max_tokens": 600}
+    if "groq.com" in BASE_URL and "qwen3" in MODEL:
+        body["reasoning_effort"] = "none"  # skip Qwen3's hidden <think> pass: faster, same tool use
+    r = _post(f"{BASE_URL}/chat/completions", body,
               {"Authorization": f"Bearer {API_KEY}"} if API_KEY else None)
     m = r["choices"][0]["message"]
     calls = [{"id": c.get("id") or f"call_{i}", "name": c["function"]["name"],
@@ -111,7 +132,12 @@ def _loads(s):
 
 def health():
     if PROVIDER != "ollama":
-        return {"ok": bool(BASE_URL), "provider": PROVIDER, "model": MODEL}
+        host = urllib.parse.urlparse(BASE_URL).hostname or ""
+        label = next((n for k, n in (("groq", "Groq"), ("together", "Together AI"), ("openrouter", "OpenRouter"),
+                                     ("fireworks", "Fireworks")) if k in host), host)
+        return {"ok": bool(BASE_URL and API_KEY), "provider": PROVIDER, "model": MODEL,
+                "host": f"{label} · open-weight, hosted" if label else PROVIDER,
+                "hint": None if API_KEY else "LLM_API_KEY is not set"}
     try:
         with urllib.request.urlopen(f"{OLLAMA_URL}/api/tags", timeout=3) as r:
             names = [m["name"] for m in json.loads(r.read()).get("models", [])]

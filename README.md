@@ -6,6 +6,8 @@ An AI agent that handles cancelled and delayed flights end to end for **AeroMapl
 - **No agent framework.** The agent loop, tool calling, guardrails and evals are about 800 lines of plain Python, standard library only.
 - **Sample data only.** Six passengers, eleven flights, one policy document.
 
+**Live demo:** https://flight-disruption-agent-delta.vercel.app (hosted Qwen 3.8 27B on Groq's free tier, so replies can pause briefly when it's busy)
+
 Designed by **Rahul Shaw** · Capgemini Invent
 
 ## Run it
@@ -27,6 +29,15 @@ LLM_API_KEY=... LLM_MODEL=qwen/qwen3-32b python3 server.py
 ```
 
 Works with Groq, Together, OpenRouter, Fireworks, vLLM or LM Studio.
+
+### Hosted version (Vercel)
+
+The live demo runs the same agent, tools and guardrails as serverless functions in `api/`, with the model on Groq. Two differences from the local server:
+
+- **Each visitor gets a private copy of the airline.** Serverless functions keep no memory, so the bookings and the chat travel with the browser as two HMAC-signed tokens (`webstate.py`). The signature stops a visitor from editing their token to skip the identity check.
+- **Free-tier rate limits are waited out**, not shown as errors (`llm.py`). Chats are capped at 25 messages each.
+
+To deploy your own copy, set these in Vercel: `LLM_PROVIDER=openai_compat`, `LLM_BASE_URL=https://api.groq.com/openai/v1`, `LLM_MODEL=qwen/qwen3.8-27b`, `LLM_API_KEY`, and a random `STATE_SECRET`. Then run `vercel deploy --prod`.
 
 ## How it works
 

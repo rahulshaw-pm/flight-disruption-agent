@@ -4,7 +4,9 @@
 
 GET  /api/health   model + provider status
 GET  /api/state    mock airline systems (bookings, vouchers, refunds, human queue)
-POST /api/chat     {"session_id", "message"} -> streams NDJSON agent events
+POST /api/chat     {"session_id", "message"} -> streams NDJSON agent events (shared world; used by evals)
+POST /api/chat     {"message", "world", "session"} -> same, with per-visitor signed state (web app)
+POST /api/snapshot {"world"} -> {"world", "snapshot"}; a null world starts a fresh sandbox
 POST /api/reset    restore mock data and clear all chats
 """
 import json
@@ -20,6 +22,7 @@ sys.path.insert(0, str(ROOT))
 import agent  # noqa: E402
 import llm  # noqa: E402
 import tools  # noqa: E402
+import webstate  # noqa: E402
 
 PORT = int(os.environ.get("PORT", 8010))
 SESSIONS = {}
@@ -44,6 +47,19 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _stream_headers(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson")
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+
+    def _emit(self, ev):
+        try:
+            self.wfile.write((json.dumps(ev) + "\n").encode())
+            self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
     def do_GET(self):
         if self.path == "/api/health":
             return self._json(200, llm.health())
@@ -63,6 +79,16 @@ class Handler(SimpleHTTPRequestHandler):
             SESSIONS.clear()
             return self._json(200, {"ok": True})
 
+        if self.path == "/api/snapshot":
+            try:
+                return self._json(200, webstate.snapshot(data.get("world")))
+            except webstate.BadToken:
+                return self._json(200, webstate.fresh())
+
+        if self.path == "/api/chat" and "world" in data:
+            self._stream_headers()
+            return webstate.chat(data, self._emit)
+
         if self.path == "/api/chat":
             sid = str(data.get("session_id") or "default")[:64]
             msg = str(data.get("message") or "").strip()[:2000]
@@ -71,20 +97,9 @@ class Handler(SimpleHTTPRequestHandler):
             session = SESSIONS.setdefault(sid, tools.Session(sid))
             lock = SESSION_LOCKS.setdefault(sid, threading.Lock())
 
-            self.send_response(200)
-            self.send_header("Content-Type", "application/x-ndjson")
-            self.send_header("Cache-Control", "no-cache")
-            self.end_headers()
-
-            def emit(ev):
-                try:
-                    self.wfile.write((json.dumps(ev) + "\n").encode())
-                    self.wfile.flush()
-                except (BrokenPipeError, ConnectionResetError):
-                    pass
-
+            self._stream_headers()
             with lock:
-                agent.run_turn(session, msg, emit)
+                agent.run_turn(session, msg, self._emit)
             return
 
         return self._json(404, {"error": "not found"})

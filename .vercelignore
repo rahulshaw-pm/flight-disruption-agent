@@ -1,0 +1,6 @@
+.env
+.env.*
+results/
+scripts/
+__pycache__/
+server.py

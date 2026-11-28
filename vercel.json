@@ -1,0 +1,15 @@
+{
+  "outputDirectory": "public",
+  "functions": {
+    "api/chat.py": {
+      "maxDuration": 300,
+      "includeFiles": "{agent.py,llm.py,tools.py,webstate.py,webhttp.py,data/**}"
+    },
+    "api/snapshot.py": {
+      "includeFiles": "{agent.py,llm.py,tools.py,webstate.py,webhttp.py,data/**}"
+    },
+    "api/health.py": {
+      "includeFiles": "{llm.py,webhttp.py}"
+    }
+  }
+}

@@ -4,6 +4,7 @@ Every business rule (identity, eligibility, amounts, seat limits, approval
 thresholds) is enforced HERE in code, not in the prompt. The model only decides
 which tool to call; it can never grant something the policy does not allow.
 """
+import contextvars
 import copy
 import datetime as dt
 import json
@@ -134,7 +135,31 @@ class World:
         return out
 
 
-WORLD = World()
+class _CurrentWorld:
+    """WORLD resolves to the airline copy for the current request.
+
+    The local server shares one World for everyone. The hosted version gives
+    each visitor their own copy (see webstate.py) via use_world()."""
+
+    _shared = World()
+    _current = contextvars.ContextVar("world", default=None)
+
+    def _get(self):
+        return self._current.get() or self._shared
+
+    def __getattr__(self, name):
+        return getattr(self._get(), name)
+
+    def __setattr__(self, name, value):
+        setattr(self._get(), name, value)
+
+
+WORLD = _CurrentWorld()
+
+
+def use_world(world):
+    """Make WORLD point at `world` for the rest of this request (thread/context)."""
+    _CurrentWorld._current.set(world)
 
 
 class Session:
