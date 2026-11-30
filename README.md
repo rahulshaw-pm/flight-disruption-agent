@@ -4,9 +4,11 @@
 
 **📄 Product requirements:** [docs/PRD-Flight-Disruption-Agent.pdf](docs/PRD-Flight-Disruption-Agent.pdf)
 
-![Demo: Priya's cancelled flight is rebooked to AM103, a C$400 compensation claim is filed, and a C$30 meal voucher is issued, while the agent trace shows each tool call](docs/demo.gif)
+[![Demo: Priya's cancelled flight is rebooked to AM103, a C$400 compensation claim is filed, and a C$30 meal voucher is issued, while the agent trace shows each tool call](docs/demo.gif)](https://flight-disruption-agent-delta.vercel.app)
 
 *Priya's flight is cancelled: the agent verifies her, offers three real flights, rebooks her on the one she picks, files compensation and issues a meal voucher. Recorded on the live demo; waits for the model are sped up.*
+
+**[▶ Try it yourself on the live demo](https://flight-disruption-agent-delta.vercel.app)**
 
 An AI agent that handles cancelled and delayed flights end to end for **AeroMaple Airlines** (fictional). It verifies the passenger, checks what they're owed, finds real alternative flights, rebooks, issues vouchers and refunds, and hands sensitive cases to a human.
 
