@@ -2,6 +2,8 @@
 
 **▶ Try it live: [flight-disruption-agent-delta.vercel.app](https://flight-disruption-agent-delta.vercel.app)**. Pick a sample passenger and watch the agent work.
 
+**📄 Product requirements:** [docs/PRD-Flight-Disruption-Agent.pdf](docs/PRD-Flight-Disruption-Agent.pdf)
+
 An AI agent that handles cancelled and delayed flights end to end for **AeroMaple Airlines** (fictional). It verifies the passenger, checks what they're owed, finds real alternative flights, rebooks, issues vouchers and refunds, and hands sensitive cases to a human.
 
 - **Open-weight model, running locally.** Qwen3 4B Instruct via [Ollama](https://ollama.com). No API key, no cost, no data leaves the laptop. It can also point at any OpenAI-compatible host serving an open-weight model.
